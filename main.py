@@ -7,6 +7,25 @@ from llm_client import LLMClient
 
 
 def main():
+    def split_response(response, max_length=1999):
+        lines = response.splitlines()
+        chunks = []
+        current_chunk = ""
+
+        for line in lines:
+            if len(current_chunk) + len(line) + 1 > max_length:
+                chunks.append(current_chunk.strip())
+                current_chunk = line
+            else:
+                if current_chunk:
+                    current_chunk += "\n"
+                current_chunk += line
+
+        if current_chunk:
+            chunks.append(current_chunk.strip())
+
+        return chunks
+
     load_dotenv()
 
     intents = discord.Intents.default()
@@ -37,7 +56,7 @@ def main():
                         memory_messages=context,
                         current_message=message.content
                     ),
-                    timeout=20
+                    timeout=10
                 )
 
                 memory.store_memory(
@@ -48,6 +67,13 @@ def main():
 
             except asyncio.TimeoutError:
                 response_text = "Agent is cooling off, have a breather with them please :)"
+
+            for chunk in split_response(response_text):
+                try:
+                    await message.channel.send(chunk)
+                    await asyncio.sleep(0.1)  # brief pause to avoid hitting rate limits
+                except discord.HTTPException as e:
+                    print(f"Warning: Failed to send a chunk: {e}")
 
             await message.channel.send(response_text)
             print(f">>[#{message.channel}] {message.author}: {message.content}<<")
