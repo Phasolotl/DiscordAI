@@ -75,7 +75,6 @@ def main():
                 except discord.HTTPException as e:
                     print(f"Warning: Failed to send a chunk: {e}")
 
-            await message.channel.send(response_text)
             print(f">>[#{message.channel}] {message.author}: {message.content}<<")
             print(f">>[#{message.channel}] Assistant: {response_text} <<")
         else:
