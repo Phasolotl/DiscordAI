@@ -30,7 +30,7 @@ def main():
         )
         context = memory.get_context(message.channel.id)
 
-        if message.channel.id == 1449286386317525114:
+        if message.channel.id == 1449616121090150494:
             try:
                 response_text = await asyncio.wait_for(
                     llmclient.generate(
@@ -45,6 +45,7 @@ def main():
                     role="assistant",
                     content=response_text
                 )
+
             except asyncio.TimeoutError:
                 response_text = "Agent is cooling off, have a breather with them please :)"
 
