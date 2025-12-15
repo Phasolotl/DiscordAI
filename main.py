@@ -4,28 +4,10 @@ import os
 import memory
 import asyncio
 from llm_client import LLMClient
+from message_utils import split_response, suppress_false_crisis, response_refusal
 
 
 def main():
-    def split_response(response, max_length=1999):
-        lines = response.splitlines()
-        chunks = []
-        current_chunk = ""
-
-        for line in lines:
-            if len(current_chunk) + len(line) + 1 > max_length:
-                chunks.append(current_chunk.strip())
-                current_chunk = line
-            else:
-                if current_chunk:
-                    current_chunk += "\n"
-                current_chunk += line
-
-        if current_chunk:
-            chunks.append(current_chunk.strip())
-
-        return chunks
-
     load_dotenv()
 
     intents = discord.Intents.default()
@@ -56,8 +38,14 @@ def main():
                         memory_messages=context,
                         current_message=message.content
                     ),
-                    timeout=10
+                    timeout=20
                 )
+
+                response_text = suppress_false_crisis(
+                    response_text,
+                    message.content
+                )
+                response_text = response_refusal(response_text)
 
                 memory.store_memory(
                     channel_id=message.channel.id,
